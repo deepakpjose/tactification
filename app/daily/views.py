@@ -76,8 +76,8 @@ def public_state(puzzle, guesses):
         "max_guesses": game.max_guesses(answer),
         "topic": puzzle.topic,
         # Only the facts unlocked so far are sent.
-        "facts": puzzle.facts()[:game.facts_unlocked(len(guesses), over)],
-        "fact_unlock_after": list(game.FACT_UNLOCK_AFTER),
+        "facts": puzzle.facts()[:game.facts_unlocked(len(guesses), answer, over)],
+        "fact_unlock_after": list(game.fact_unlock_after(answer)),
         "rows": [{"guess": g, "marks": game.score(g, answer)} for g in guesses],
         "over": over,
         "won": over and guesses[-1] == answer,

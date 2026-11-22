@@ -129,6 +129,7 @@
       box.append(el("div", "daily-clue-label", i === 0 ? "First fact" : "Second fact"));
       box.append(el("p", "daily-fact", unlocked
         ? state.facts[i]
+        : i === 1 ? "Unlocks before your last guess"
         : "Unlocks after " + state.fact_unlock_after[i] + " guesses"));
     });
   }

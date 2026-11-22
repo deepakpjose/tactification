@@ -38,7 +38,7 @@ class FactPuzzleForm(FlaskForm):
         description="The surprising one. First person, and it mustn't give the answer away.",
     )
     fact_2 = TextAreaField(
-        "Fact 2 (unlocks after 4 guesses)",
+        "Fact 2 (unlocks before the last guess)",
         [validators.DataRequired(), validators.Length(max=300)],
         render_kw={"rows": 2},
         description="More identifying, so a football fan can usually solve it from here.",

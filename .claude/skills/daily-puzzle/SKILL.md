@@ -40,7 +40,8 @@ York Times owns that name. The mechanic is free to use; the name is not.
      guesses are played on letters alone, which is what makes the colours
      matter. Don't add one back without the owner's say-so.
    - Fact 1 is shown after first two attempts.
-   - Fact 2 unlocks after the 4th guess, or when the game ends.
+   - Fact 2 unlocks just before the last guess (after the 5th of 6, or the
+     6th of 7), or when the game ends.
    - The board shows the answer's length from the start (empty boxes).
 6. **End of game:** reveal the full display name, both facts and the source
    link(s), whether the player won or not.

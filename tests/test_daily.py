@@ -61,9 +61,12 @@ def test_guess_limits_and_checks():
     assert game.check_guess("ABCD", "PELE") is None  # no name list: any letters count
 
 
-def test_facts_unlock_after_two_and_four_guesses():
-    assert [game.facts_unlocked(n, False) for n in range(6)] == [0, 0, 1, 1, 2, 2]
-    assert game.facts_unlocked(0, True) == 2
+def test_first_fact_after_two_guesses_second_before_the_last():
+    # 6 guesses (up to 6 letters): fact 2 after the 5th.
+    assert [game.facts_unlocked(n, "PELE", False) for n in range(6)] == [0, 0, 1, 1, 1, 2]
+    # 7 guesses (7+ letters): fact 2 after the 6th.
+    assert [game.facts_unlocked(n, "LINEKER", False) for n in range(7)] == [0, 0, 1, 1, 1, 1, 2]
+    assert game.facts_unlocked(0, "PELE", True) == 2
 
 
 def test_is_over_on_win_or_out_of_guesses():
@@ -143,10 +146,13 @@ def test_guess_flow_unlocks_facts_and_reveals_at_the_end(client, app_instance, t
     second = _guess(client, "LAMPARD").get_json()["state"]
     assert second["facts"] == ["Never booked."]
 
-    _guess(client, "SCHOLES")
-    fourth = _guess(client, "BECKHAM").get_json()["state"]
-    assert fourth["facts"] == ["Never booked.", "1986 Golden Boot."]
-    assert "reveal" not in fourth and not fourth["over"]
+    for name in ("SCHOLES", "BECKHAM", "CARRICK"):
+        fifth = _guess(client, name).get_json()["state"]
+    assert fifth["facts"] == ["Never booked."]  # fact 2 still locked after 5 of 7
+    sixth = _guess(client, "NEVILLE").get_json()["state"]
+    assert sixth["facts"] == ["Never booked.", "1986 Golden Boot."]
+    assert "reveal" not in sixth and not sixth["over"]
+    assert sixth["fact_unlock_after"] == [2, 6]
 
     won = _guess(client, "line ker").get_json()["state"]  # case and spaces don't matter
     assert won["over"] and won["won"]

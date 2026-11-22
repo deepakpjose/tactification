@@ -10,9 +10,10 @@ import unicodedata
 MIN_LENGTH = 4
 MAX_LENGTH = 12
 
-# Facts unlock after this many guesses: fact 1 after 2, fact 2 after 4.
-# Before fact 1, players only have the topic and the answer's length.
-FACT_UNLOCK_AFTER = (2, 4)
+# Fact 1 unlocks after this many guesses. Fact 2 waits until just before
+# the last guess (see fact_unlock_after). Before fact 1, players only have
+# the topic and the answer's length.
+FIRST_FACT_AFTER = 2
 
 # Letter results, in the order the share grid and the page use them.
 HIT = "hit"      # right letter, right place (green)
@@ -85,11 +86,20 @@ def score(guess, answer):
     return marks
 
 
-def facts_unlocked(guess_count, game_over):
+def fact_unlock_after(answer):
+    """
+    How many guesses unlock each fact: fact 1 after 2, fact 2 just before
+    the last guess (after 5 of 6, or 6 of 7).
+    """
+    return (FIRST_FACT_AFTER, max_guesses(answer) - 1)
+
+
+def facts_unlocked(guess_count, answer, game_over):
     """How many of the two facts the player can see now."""
+    unlock_after = fact_unlock_after(answer)
     if game_over:
-        return len(FACT_UNLOCK_AFTER)
-    return sum(1 for after in FACT_UNLOCK_AFTER if guess_count >= after)
+        return len(unlock_after)
+    return sum(1 for after in unlock_after if guess_count >= after)
 
 
 def is_over(guesses, answer):
