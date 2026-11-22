@@ -81,6 +81,15 @@
   display: inline-flex; align-items: center; justify-content: center; }
 .daily-chip { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
   padding: 5px 10px; border-radius: 999px; border: 1px solid var(--d-line); }
+.daily-help { text-decoration: none; }
+.daily-help:hover { color: var(--d-fg); }
+.daily-chip-past { border-color: var(--d-close); color: var(--d-close); }
+/* The previous-puzzle line under the header. */
+.daily-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px;
+  margin: 4px 0 0; font-size: 13px; color: var(--d-muted); }
+.daily-nav a { color: var(--d-accent); }
+.daily-prev { font-weight: 700; text-decoration: none; }
+.daily-prev:hover { text-decoration: underline; }
 .daily-chip-accent { border-color: var(--d-accent); color: var(--d-accent); }
 .daily-empty { color: var(--d-muted); margin: 0; }
 

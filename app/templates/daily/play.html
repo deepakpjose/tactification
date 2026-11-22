@@ -43,13 +43,21 @@
     <h1 class="daily-title"><span class="daily-title-site">Tactification </span><span>Daily</span></h1>
     {% if state %}
     <div class="daily-meta">
-      <span class="daily-chip" id="daily-number">#{{ state.number }}</span>
+      <span class="daily-chip{% if state.past %} daily-chip-past{% endif %}" id="daily-number">#{{ state.number }}</span>
       <span class="daily-chip daily-chip-accent">{{ state.topic }}</span>
       <button class="daily-help" id="daily-theme" type="button" aria-label="Switch theme"><i class="bi bi-moon-stars-fill" aria-hidden="true"></i></button>
       <button class="daily-help" id="daily-help" type="button" aria-label="How to play" aria-haspopup="dialog">?</button>
     </div>
     {% endif %}
   </header>
+  {# The only way into past puzzles: step back one at a time. On a past
+     puzzle the line also says which day it's from and leads back to today. #}
+  {% if state and (prev_number or state.past) %}
+  <p class="daily-nav">
+    {% if prev_number %}<a class="daily-prev" href="{{ url_for('daily.play_past', number=prev_number) }}">‹ {{ prev_label }}</a>{% endif %}
+    {% if state.past %}<span class="daily-nav-past">Puzzle from {{ state.day_label }} · <a href="{{ url_for('daily.play') }}">Play today's</a></span>{% endif %}
+  </p>
+  {% endif %}
 
   {% if not state %}
   {# No approved puzzle is queued for today. #}
@@ -61,7 +69,7 @@
   <dialog class="daily-how" id="daily-how" aria-labelledby="daily-how-title">
     <h2 id="daily-how-title">How to play</h2>
     <ol>
-      <li>Guess today's answer: a player, coach, club, country or anything else in football. The label at the top says what kind of answer it is, and the boxes show how many letters.</li>
+      <li>Guess the answer: a player, coach, club, country or anything else in football. The label at the top says what kind of answer it is, and the boxes show how many letters.</li>
       <li>Each guess colours the letters: <span class="daily-key-demo hit">green</span> right letter, right place;
         <span class="daily-key-demo close">yellow</span> in the name but elsewhere;
         <span class="daily-key-demo miss">grey</span> not in the name.</li>
@@ -96,7 +104,7 @@
       <button class="btn btn-success" id="daily-copy" type="button">Copy result</button>
       <span class="daily-note" id="daily-copy-status"></span>
     </div>
-    <p class="daily-note">A new puzzle is up at midnight UTC. <a href="{{ url_for('daily.archive') }}">See past puzzles</a></p>
+    <p class="daily-note">A new puzzle is up at midnight UTC. <a href="{{ url_for('daily.archive') }}">See past puzzles results</a></p>
   </section>
 
   {# The initial state goes in as JSON, so the page draws straight away
@@ -104,8 +112,8 @@
   <script id="daily-state" type="application/json">{{ state|tojson }}</script>
   <script>
     window.DAILY_CONFIG = {
-      guessUrl: "{{ url_for('daily.guess') }}",
-      shareUrl: "{{ url_for('daily.play', _external=True) }}"
+      guessUrl: {{ guess_url|tojson }},
+      shareUrl: {{ share_url|tojson }}
     };
   </script>
   <script src="{{ url_for('static', filename='js/daily.js') }}" defer></script>

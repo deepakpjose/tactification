@@ -164,6 +164,12 @@ When asked for a batch of puzzles (for example a week's worth):
 - `app/daily/schedule.py`: which puzzle runs on which day.
 - `app/daily/views.py`: `/daily/` page and `/daily/guess`. The server checks
   each guess. The browser never gets the answer before the game ends.
+  Past puzzles are playable at `/daily/<n>` (guesses to `/daily/<n>/guess`).
+  The only way in is the "‹ Yesterday's puzzle" button under the game header: no other
+  link (archive, result box) leads to a past game. They are
+  kept separately in the session (last 12 games) and counted in the admin
+  totals. Today's number redirects to `/daily/`; numbers not yet run are 404.
+  The archive hides each answer behind "Show answer".
 - `app/daily/admin.py`, `forms.py`, `templates/daily/`: the admin pages at
   `/daily/admin` for writing, approving and pinning puzzles.
 - `app/static/js/daily.js`, `app/static/css/daily.css`: the page itself.

@@ -10,7 +10,8 @@
 <style>
   .archive-card { border: 1px solid #e0e6ed; border-left: 4px solid #0a8c4a; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; background: #fff; }
   .archive-meta { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6880; }
-  .archive-answer { font-size: 1.35rem; font-weight: 800; text-transform: uppercase; margin: 2px 0 8px; }
+  .archive-reveal > summary { cursor: pointer; color: #0a8c4a; font-weight: 600; font-size: 0.9rem; margin-top: 4px; }
+  .archive-answer { font-size: 1.35rem; font-weight: 800; text-transform: uppercase; margin: 8px 0 8px; }
   .archive-topic { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #0a8c4a;
     border: 1px solid #0a8c4a; border-radius: 999px; padding: 2px 8px; vertical-align: middle; margin-left: 6px; }
   .archive-facts { margin: 0 0 6px; padding-left: 1.2rem; }
@@ -32,8 +33,11 @@
 
 {% for number, puzzle in puzzles %}
 <article class="archive-card">
-  <div class="archive-meta">#{{ number }} · {{ puzzle.day.strftime('%a %d %b %Y') }}</div>
-  <h3 class="archive-answer">{{ puzzle.display }}<span class="archive-topic">{{ puzzle.topic }}</span></h3>
+  <div class="archive-meta">#{{ number }} · {{ puzzle.day.strftime('%a %d %b %Y') }}<span class="archive-topic">{{ puzzle.topic }}</span></div>
+  {# Closed by default so the list doesn't spoil puzzles people still want to play. #}
+  <details class="archive-reveal">
+  <summary>Show answer</summary>
+  <h3 class="archive-answer">{{ puzzle.display }}</h3>
   <ol class="archive-facts">
     {% for fact in puzzle.facts() %}<li>{{ fact }}</li>{% endfor %}
   </ol>
@@ -43,6 +47,7 @@
     {% for url, site in links %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ site }} ↗</a>{% if not loop.last %} · {% endif %}{% endfor %}
   </p>
   {% endif %}
+  </details>
 </article>
 {% else %}
 <p class="text-muted">No past puzzles yet. Today's is the first one.</p>

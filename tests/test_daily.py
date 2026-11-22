@@ -363,3 +363,83 @@ def test_archive_pages_ten_at_a_time(client, app_instance, today_is):
 
     assert client.get("/daily/archive?page=99").status_code == 200  # empty page, no error
 
+
+
+# ---- Playing past puzzles (/daily/<n>) ----------------------------------------
+
+def test_past_puzzle_plays_without_answer_and_keeps_its_own_progress(client, app_instance, today_is):
+    with app_instance.app_context():
+        _puzzle("KLOSE", "Miroslav Klose", day=DAY - timedelta(days=1), fact_1="UNIQUEFACTONE")
+        _puzzle("PELE", "Pelé", day=DAY)
+
+    page = client.get("/daily/1").get_data(as_text=True)
+    assert "KLOSE" not in page and "Miroslav Klose" not in page and "UNIQUEFACTONE" not in page
+    assert "/daily/1/guess" in page  # guesses go to #1
+    # Today's page has the previous button, and it's the only link to a past game.
+    today = client.get("/daily/").get_data(as_text=True)
+    assert today.count('href="/daily/1"') == 1 and "Yesterday&#39;s puzzle" in today
+
+    state = client.post("/daily/1/guess", json={"guess": "KLOSE"}).get_json()["state"]
+    assert state["won"] and state["past"] and state["reveal"]["display"] == "Miroslav Klose"
+    assert client.post("/daily/1/guess", json={"guess": "KLOSE"}).status_code == 409
+
+    # Today's game is untouched by the past one, and vice versa.
+    assert _guess(client, "KAKA").get_json()["state"]["rows"][0]["guess"] == "KAKA"
+    assert len(client.post("/daily/1/guess", json={"guess": "KLOSE"}).get_json()["state"]["rows"]) == 1
+
+
+def test_past_plays_count_in_totals(client, app_instance, today_is):
+    with app_instance.app_context():
+        past = _puzzle("KLOSE", "Miroslav Klose", day=DAY - timedelta(days=1))
+        past_id = past.id
+    client.post("/daily/1/guess", json={"guess": "KLOSE"})
+    with app_instance.app_context():
+        row = DailyStats.query.filter_by(puzzle_id=past_id).one()
+        assert (row.started, row.won, row.lost, row.won_guesses) == (1, 1, 0, 1)
+
+
+def test_today_and_future_numbers_cant_be_played_early(client, app_instance, today_is):
+    with app_instance.app_context():
+        _puzzle("KLOSE", "Miroslav Klose", day=DAY - timedelta(days=1))
+        _puzzle("PELE", "Pelé", day=DAY)
+        _puzzle("ZIDANE", "Zinedine Zidane", day=DAY + timedelta(days=3))
+    response = client.get("/daily/2")
+    assert response.status_code == 302 and response.headers["Location"].endswith("/daily/")
+    assert client.get("/daily/3").status_code == 404
+    assert client.get("/daily/0").status_code == 404
+    assert client.post("/daily/3/guess", json={"guess": "ZIDANE"}).status_code == 404
+
+
+def test_only_recent_past_games_are_remembered(client, app_instance, today_is):
+    from app.daily import views
+    count = views.PAST_GAMES_KEPT + 2
+    with app_instance.app_context():
+        for n in range(count):
+            _puzzle("PELE", "Pelé", day=DAY - timedelta(days=count - n))
+    for n in range(1, count + 1):
+        client.post("/daily/{:d}/guess".format(n), json={"guess": "KAKA"})
+    with client.session_transaction() as saved:
+        assert len(saved[views.PAST_KEY]) == views.PAST_GAMES_KEPT
+    # The oldest game was dropped, so it starts over; the newest is still there.
+    assert len(client.post("/daily/1/guess", json={"guess": "KAKA"}).get_json()["state"]["rows"]) == 1
+    assert len(client.post("/daily/{:d}/guess".format(count), json={"guess": "KAKA"}).get_json()["state"]["rows"]) == 2
+
+
+def test_archive_hides_answers_and_has_no_play_links(client, app_instance, today_is):
+    with app_instance.app_context():
+        _puzzle("KLOSE", "Miroslav Klose", day=DAY - timedelta(days=1))
+    page = client.get("/daily/archive").get_data(as_text=True)
+    assert 'href="/daily/1"' not in page
+    assert page.index("<details") < page.index("Miroslav Klose")
+
+
+def test_previous_button_says_yesterday_only_when_it_was(client, app_instance, today_is):
+    with app_instance.app_context():
+        _puzzle("KLOSE", "Miroslav Klose", day=DAY - timedelta(days=3))
+        _puzzle("PELE", "Pelé", day=DAY - timedelta(days=2))
+        _puzzle("KAKA", "Kaká", day=DAY)  # nothing ran yesterday
+    today = client.get("/daily/").get_data(as_text=True)
+    assert "‹ Previous puzzle" in today and "Yesterday" not in today
+    past = client.get("/daily/2").get_data(as_text=True)
+    assert "‹ Previous puzzle (#1)" in past and "Play today" in past
+    assert "‹" not in client.get("/daily/1").get_data(as_text=True)  # #1 has nothing before it

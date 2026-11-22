@@ -57,3 +57,18 @@ def puzzle_number(puzzle):
     return FactPuzzle.query.filter(
         FactPuzzle.approved.is_(True), FactPuzzle.day.isnot(None), FactPuzzle.day <= puzzle.day,
     ).count()
+
+
+def puzzle_by_number(number):
+    """
+    The puzzle that ran as #`number` (the reverse of puzzle_number), or None
+    if no puzzle has run with that number yet. Days still to come are never
+    returned, so a pinned future puzzle can't be opened early.
+    """
+    if number < 1:
+        return None
+    return (FactPuzzle.query
+            .filter(FactPuzzle.approved.is_(True), FactPuzzle.day.isnot(None), FactPuzzle.day <= today())
+            .order_by(FactPuzzle.day)
+            .offset(number - 1)
+            .first())
