@@ -1,5 +1,5 @@
 """
-The rules of the daily puzzle, as plain functions.
+The rules of the Footballe puzzle, as plain functions.
 
 Nothing here touches the database or the request, so each rule can be read
 (and tested) on its own. views.py calls these to answer each guess.

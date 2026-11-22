@@ -1,6 +1,6 @@
 import sys
 import logging
-from flask import Flask, render_template
+from flask import Flask, redirect, render_template, request
 from flask_bootstrap import Bootstrap
 from flask_wtf import CSRFProtect
 from flask_sqlalchemy import SQLAlchemy
@@ -92,12 +92,27 @@ def create_app():
     if "newsletter" not in app.blueprints:
         app.register_blueprint(newsletter_blueprint, url_prefix="/newsletter")
 
-    # Tactification Daily, the puzzle game: /daily for players, /daily/admin
-    # for writing and approving puzzles. See app/daily/__init__.py.
-    from .daily import daily as daily_blueprint
+    # Footballe, the puzzle game: /footballe for players, /footballe/admin
+    # for writing and approving puzzles. See app/footballe/__init__.py.
+    from .footballe import footballe as footballe_blueprint
 
-    if "daily" not in app.blueprints:
-        app.register_blueprint(daily_blueprint, url_prefix="/daily")
+    if "footballe" not in app.blueprints:
+        app.register_blueprint(footballe_blueprint, url_prefix="/footballe")
+
+    # The game was called Tactification Daily at /daily until 2026-11-22.
+    # Old links, shared results and search results go to the same page under
+    # /footballe. 308 is permanent and keeps the method, so a guess posted
+    # from a page opened before the rename still arrives.
+    def old_daily_url(rest=""):
+        target = "/footballe/" + rest
+        if request.query_string:
+            target += "?" + request.query_string.decode("latin-1")
+        return redirect(target, code=308)
+
+    if "old_daily" not in app.view_functions:
+        app.add_url_rule("/daily", "old_daily", old_daily_url, methods=["GET", "POST"])
+        app.add_url_rule("/daily/", "old_daily_root", old_daily_url, methods=["GET", "POST"])
+        app.add_url_rule("/daily/<path:rest>", "old_daily_path", old_daily_url, methods=["GET", "POST"])
 
     return app
 

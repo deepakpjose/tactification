@@ -1,11 +1,11 @@
 """
-Admin pages for the daily puzzle (administrators only).
+Admin pages for the Footballe puzzle (administrators only).
 
-  GET       /daily/admin               every puzzle, grouped by where it is in
+  GET       /footballe/admin               every puzzle, grouped by where it is in
                                        its lifecycle (see FactPuzzle)
-  GET/POST  /daily/admin/new           write a puzzle
-  GET/POST  /daily/admin/<id>/edit     check, fix and approve a puzzle
-  POST      /daily/admin/<id>/delete   remove a puzzle that hasn't run yet
+  GET/POST  /footballe/admin/new           write a puzzle
+  GET/POST  /footballe/admin/<id>/edit     check, fix and approve a puzzle
+  POST      /footballe/admin/<id>/delete   remove a puzzle that hasn't run yet
 
 The weekly routine: draft or import a batch (they arrive unapproved), open
 each one, check its facts against the sources, tick Approved and save.
@@ -19,7 +19,7 @@ from flask_login import login_required
 from app import db
 from app.auth.decorators import admin_required
 from app.models import FactPuzzle
-from . import daily, schedule, stats
+from . import footballe, schedule, stats
 from .forms import FactPuzzleForm
 
 
@@ -39,7 +39,7 @@ def _queue_dates(queued, from_day):
     return dates
 
 
-@daily.route("/admin", methods=["GET"])
+@footballe.route("/admin", methods=["GET"])
 @login_required
 @admin_required
 def admin():
@@ -56,7 +56,7 @@ def admin():
     # If nothing has claimed today yet, the first queued puzzle will.
     first_free = today if todays is None else today + timedelta(days=1)
     return render_template(
-        "daily/admin.html",
+        "footballe/admin.html",
         today=today,
         todays=todays,
         pinned=pinned,
@@ -76,7 +76,7 @@ def _save(puzzle, form):
     db.session.commit()
 
 
-@daily.route("/admin/new", methods=["GET", "POST"])
+@footballe.route("/admin/new", methods=["GET", "POST"])
 @login_required
 @admin_required
 def admin_new():
@@ -85,11 +85,11 @@ def admin_new():
         puzzle = FactPuzzle()
         _save(puzzle, form)
         flash("Saved {:s} ({:s}).".format(puzzle.display, "approved" if puzzle.approved else "draft"))
-        return redirect(url_for("daily.admin"))
-    return render_template("daily/edit.html", form=form, puzzle=None, today=schedule.today())
+        return redirect(url_for("footballe.admin"))
+    return render_template("footballe/edit.html", form=form, puzzle=None, today=schedule.today())
 
 
-@daily.route("/admin/<int:id>/edit", methods=["GET", "POST"])
+@footballe.route("/admin/<int:id>/edit", methods=["GET", "POST"])
 @login_required
 @admin_required
 def admin_edit(id):
@@ -98,11 +98,11 @@ def admin_edit(id):
     if form.validate_on_submit():
         _save(puzzle, form)
         flash("Saved {:s} ({:s}).".format(puzzle.display, "approved" if puzzle.approved else "draft"))
-        return redirect(url_for("daily.admin"))
-    return render_template("daily/edit.html", form=form, puzzle=puzzle, today=schedule.today())
+        return redirect(url_for("footballe.admin"))
+    return render_template("footballe/edit.html", form=form, puzzle=puzzle, today=schedule.today())
 
 
-@daily.route("/admin/<int:id>/delete", methods=["POST"])
+@footballe.route("/admin/<int:id>/delete", methods=["POST"])
 @login_required
 @admin_required
 def admin_delete(id):
@@ -114,4 +114,4 @@ def admin_delete(id):
     db.session.delete(puzzle)
     db.session.commit()
     flash("Deleted {:s}.".format(puzzle.display))
-    return redirect(url_for("daily.admin"))
+    return redirect(url_for("footballe.admin"))

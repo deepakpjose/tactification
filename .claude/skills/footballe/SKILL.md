@@ -1,16 +1,25 @@
 ---
-name: daily-puzzle
-description: Rules for Tactification Daily, the fact-clue name-guessing football puzzle. Use when writing, checking or editing puzzles or their facts, when drafting a batch of puzzles for approval, or when changing the game's code (scoring, guess validation, clues, sharing).
+name: footballe
+description: Rules for Footballe, the fact-clue name-guessing football puzzle. Use when writing, checking or editing puzzles or their facts, when drafting a batch of puzzles for approval, or when changing the game's code (scoring, guess validation, clues, sharing).
 ---
 
-# Tactification Daily
+# Footballe
 
 A daily football puzzle. Players guess the answer (a player, coach, club,
 country, stadium, nickname: anything in football) letter by letter, as in a word game, and fascinating facts about the
 answer unlock as they go. Everyone gets the same puzzle each day.
 
-Never call it "Wordle" anywhere (page copy, share text, code names). The New
-York Times owns that name. The mechanic is free to use; the name is not.
+The game is called **Footballe** (URL `/footballe`). It was called
+"Tactification Daily" at `/daily` until 2026-11-22; old `/daily` links
+redirect.
+
+"Wordle" is a New York Times trademark. The mechanic is free to use; the
+name is not. The owner's rule (2026-11-22): mention Wordle only as a short,
+descriptive comparison so search engines connect the two, e.g. "a football
+word game like Wordle". Never use it as the game's name, in a heading, page
+title, URL, share text or code names. Today it appears in exactly two
+places: the play page's meta description and the "About Footballe" lines
+under the game.
 
 ## Game rules
 
@@ -48,12 +57,12 @@ York Times owns that name. The mechanic is free to use; the name is not.
 7. **Share text** is spoiler-free: puzzle number, score (or X), one emoji row
    per guess, and the site link. Never include letters or the answer.
    ```
-   Tactification Daily #14 4/7
+   Footballe #14 4/7
    ⬛🟨⬛⬛🟩⬛⬛
    🟩⬛🟨⬛🟩⬛⬛
    🟩🟩🟩⬛🟩🟩⬛
    🟩🟩🟩🟩🟩🟩🟩
-   tactification.com/daily
+   tactification.com/footballe
    ```
 8. **Answers are checked on the server** in the live game. The page must never
    contain the answer before the game ends.
@@ -160,21 +169,21 @@ When asked for a batch of puzzles (for example a week's worth):
 - [ ] Source link opens and supports the facts.
 
 ## Where it lives in the code
-- `app/daily/game.py`: the rules (letter colours, guess limits, fact unlocks).
+- `app/footballe/game.py`: the rules (letter colours, guess limits, fact unlocks).
   If a rule above changes, change it here and in this file.
-- `app/daily/schedule.py`: which puzzle runs on which day.
-- `app/daily/views.py`: `/daily/` page and `/daily/guess`. The server checks
+- `app/footballe/schedule.py`: which puzzle runs on which day.
+- `app/footballe/views.py`: `/footballe/` page and `/footballe/guess`. The server checks
   each guess. The browser never gets the answer before the game ends.
-  Past puzzles are playable at `/daily/<n>` (guesses to `/daily/<n>/guess`).
+  Past puzzles are playable at `/footballe/<n>` (guesses to `/footballe/<n>/guess`).
   The only way in is the "‹ Yesterday's puzzle" button under the game header: no other
   link (archive, result box) leads to a past game. They are
   kept separately in the session (last 12 games) and counted in the admin
-  totals. Today's number redirects to `/daily/`; numbers not yet run are 404.
+  totals. Today's number redirects to `/footballe/`; numbers not yet run are 404.
   The archive hides each answer behind "Show answer".
-- `app/daily/admin.py`, `forms.py`, `templates/daily/`: the admin pages at
-  `/daily/admin` for writing, approving and pinning puzzles.
-- `app/static/js/daily.js`, `app/static/css/daily.css`: the page itself.
+- `app/footballe/admin.py`, `forms.py`, `templates/footballe/`: the admin pages at
+  `/footballe/admin` for writing, approving and pinning puzzles.
+- `app/static/js/footballe.js`, `app/static/css/footballe.css`: the page itself.
 - `FactPuzzle` in `app/models.py`.
-- Puzzles are entered by hand at `/daily/admin/new`. A drafted batch in the
+- Puzzles are entered by hand at `/footballe/admin/new`. A drafted batch in the
   record format above is copied in one puzzle at a time.
-- Tests: `tests/test_daily.py`.
+- Tests: `tests/test_footballe.py`.

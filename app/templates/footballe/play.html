@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{# The Footballe puzzle page. The server draws only the frame; static/js/footballe.js
+   fills in the board, keyboard and facts from `state` (see public_state() in
+   app/footballe/views.py) and sends each guess to /footballe/guess. #}
+
+{% block meta %}
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+{# "Wordle" appears only as a comparison, never as the game's name: it's a
+   New York Times trademark (see .claude/skills/footballe/SKILL.md). #}
+<meta name="description" content="Footballe is a daily football word game like Wordle: guess the player, club or stadium in 6 or 7 tries, with fascinating facts as clues. A new puzzle every day.">
+{# The page's JavaScript sends this token with each guess; the app's CSRF
+   protection rejects POSTs without it. #}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tactification">
+<meta property="og:title" content="Footballe">
+<meta property="og:description" content="The daily football word game. Guess the name in 6 or 7 tries, with fascinating facts as clues.">
+<meta property="og:url" content="{{ url_for('footballe.play', _external=True) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/footballe.css') }}">
+{% endblock %}
+
+{% block title %}
+<title>Footballe: the daily football word game | Tactification</title>
+{% endblock %}
+
+{% block content %}
+<main class="footballe" role="main">
+  {# Applies a saved light/dark choice before anything is drawn, so the page
+     doesn't flash the other theme. With no saved choice the device's
+     setting is used (see footballe.css). The toggle is in footballe.js. #}
+  <script>
+    try {
+      var footballeTheme = localStorage.getItem("tactification-footballe-theme");
+      if (footballeTheme === "light" || footballeTheme === "dark") document.currentScript.parentElement.dataset.theme = footballeTheme;
+    } catch (e) {}
+  </script>
+  {# Everything needed to play (clues, board, keyboard) sits in .footballe-play,
+     which footballe.js sizes to the height of the screen so nothing scrolls.
+     The rules are in a pop-up, and the result appears below once the game
+     is over. #}
+  <div class="footballe-play" id="footballe-play">
+  <header class="footballe-head">
+    <h1 class="footballe-title">Footballe</h1>
+    {% if state %}
+    <div class="footballe-meta">
+      <span class="footballe-chip{% if state.past %} footballe-chip-past{% endif %}" id="footballe-number">#{{ state.number }}</span>
+      <span class="footballe-chip footballe-chip-accent">{{ state.topic }}</span>
+      <button class="footballe-help" id="footballe-theme" type="button" aria-label="Switch theme"><i class="bi bi-moon-stars-fill" aria-hidden="true"></i></button>
+      <button class="footballe-help" id="footballe-help" type="button" aria-label="How to play" aria-haspopup="dialog">?</button>
+    </div>
+    {% endif %}
+  </header>
+  {# The only way into past puzzles: step back one at a time. On a past
+     puzzle the line also says which day it's from and leads back to today. #}
+  {% if state and (prev_number or state.past) %}
+  <p class="footballe-nav">
+    {% if prev_number %}<a class="footballe-prev" href="{{ url_for('footballe.play_past', number=prev_number) }}">‹ {{ prev_label }}</a>{% endif %}
+    {% if state.past %}<span class="footballe-nav-past">Puzzle from {{ state.day_label }} · <a href="{{ url_for('footballe.play') }}">Play today's</a></span>{% endif %}
+  </p>
+  {% endif %}
+
+  {% if not state %}
+  {# No approved puzzle is queued for today. #}
+  <p class="footballe-empty">There's no puzzle today. Check back tomorrow, or <a href="{{ url_for('footballe.archive') }}">look through past puzzles</a>.</p>
+  </div>
+  {% else %}
+
+  {# Opens automatically on a player's first visit, then from the ? button. #}
+  <dialog class="footballe-how" id="footballe-how" aria-labelledby="footballe-how-title">
+    <h2 id="footballe-how-title">How to play</h2>
+    <ol>
+      <li>Guess the answer: a player, coach, club, country or anything else in football. The label at the top says what kind of answer it is, and the boxes show how many letters.</li>
+      <li>Each guess colours the letters: <span class="footballe-key-demo hit">green</span> right letter, right place;
+        <span class="footballe-key-demo close">yellow</span> in the name but elsewhere;
+        <span class="footballe-key-demo miss">grey</span> not in the name.</li>
+      <li>Stuck? A fact about the answer appears after {{ state.fact_unlock_after[0] }} guesses, and a second one before your last guess.</li>
+    </ol>
+    <form method="dialog"><button class="btn btn-success w-100" type="submit">Play</button></form>
+  </dialog>
+
+  <section class="footballe-clues" aria-label="Clues">
+    <p class="footballe-length" id="footballe-length"></p>
+    {# Filled in by footballe.js as facts unlock. #}
+    <div class="footballe-clue" id="footballe-fact-1"></div>
+    <div class="footballe-clue" id="footballe-fact-2"></div>
+  </section>
+
+  <section class="footballe-guesses" aria-label="Guesses">
+    <div class="footballe-board" id="footballe-board"></div>
+    <p class="footballe-status" id="footballe-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="footballe-keyboard" id="footballe-keyboard" aria-label="Keyboard"></section>
+  </div>
+
+  <section class="footballe-result" id="footballe-result" hidden aria-live="polite">
+    <h2 id="footballe-result-title"></h2>
+    <h3 id="footballe-answer"></h3>
+    <ul id="footballe-answer-facts"></ul>
+    <p class="footballe-sources" id="footballe-sources"></p>
+    <h2>Share your result</h2>
+    <textarea class="footballe-share" id="footballe-share" rows="9" readonly aria-label="Shareable result"></textarea>
+    <div class="footballe-actions">
+      <button class="btn btn-success" id="footballe-copy" type="button">Copy result</button>
+      <span class="footballe-note" id="footballe-copy-status"></span>
+    </div>
+    <p class="footballe-note">A new puzzle is up at midnight UTC. <a href="{{ url_for('footballe.archive') }}">See past puzzles results</a></p>
+  </section>
+
+  {# Below the game, for new visitors and search engines. Keep "Wordle" to
+     this one comparison (see the meta description note above). #}
+  <section class="footballe-about" aria-labelledby="footballe-about-title">
+    <h2 id="footballe-about-title">About Footballe</h2>
+    <p>Footballe is a daily football word game, like Wordle for football fans. Each day there's a new name to guess: a player, coach, club, country or stadium. You have 6 or 7 tries, the letters turn green or yellow as you get closer, and two fascinating facts about the answer unlock along the way.</p>
+  </section>
+
+  {# The initial state goes in as JSON, so the page draws straight away
+     without a second request. tojson escapes it safely for HTML. #}
+  <script id="footballe-state" type="application/json">{{ state|tojson }}</script>
+  <script>
+    window.DAILY_CONFIG = {
+      guessUrl: {{ guess_url|tojson }},
+      shareUrl: {{ share_url|tojson }}
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/footballe.js') }}" defer></script>
+  {% endif %}
+</main>
+{% endblock %}

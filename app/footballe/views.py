@@ -1,11 +1,11 @@
 """
-Public routes for the daily puzzle.
+Public routes for the Footballe puzzle.
 
-  GET  /daily/               the game page
-  POST /daily/guess          the page's JavaScript sends each guess here
-  GET  /daily/<n>            play past puzzle #n (today's number redirects to /daily/)
-  POST /daily/<n>/guess      guesses for a past puzzle
-  GET  /daily/archive        past puzzles, newest first, answers hidden until clicked
+  GET  /footballe/               the game page
+  POST /footballe/guess          the page's JavaScript sends each guess here
+  GET  /footballe/<n>            play past puzzle #n (today's number redirects to /footballe/)
+  POST /footballe/<n>/guess      guesses for a past puzzle
+  GET  /footballe/archive        past puzzles, newest first, answers hidden until clicked
 
 The answer never leaves the server until the game is over. The browser only
 ever receives `public_state()`: the colours of each guess, whichever facts are
@@ -26,12 +26,12 @@ from flask import abort, jsonify, redirect, render_template, request, session, u
 
 from app.main.views import _record_static_visit
 from app.models import FactPuzzle
-from . import daily, game, schedule, stats
+from . import footballe, game, schedule, stats
 
 ARCHIVE_PER_PAGE = 10
 
-SESSION_KEY = "daily_puzzle"
-PAST_KEY = "daily_past"
+SESSION_KEY = "footballe_puzzle"
+PAST_KEY = "footballe_past"
 PAST_GAMES_KEPT = 12
 
 
@@ -114,10 +114,10 @@ def _render_game(puzzle):
     number = state["number"] if state else None
     prev_number = number - 1 if number and number > 1 else None
     return render_template(
-        "daily/play.html", state=state,
-        guess_url=url_for("daily.guess_past", number=number) if state and state["past"] else url_for("daily.guess"),
+        "footballe/play.html", state=state,
+        guess_url=url_for("footballe.guess_past", number=number) if state and state["past"] else url_for("footballe.guess"),
         # Always today's page: the previous button is the only way into past games.
-        share_url=url_for("daily.play", _external=True),
+        share_url=url_for("footballe.play", _external=True),
         # The previous-puzzle button under the header: the only way into past puzzles.
         prev_number=prev_number,
         prev_label=_prev_label(puzzle, prev_number),
@@ -125,18 +125,18 @@ def _render_game(puzzle):
     )
 
 
-@daily.route("/", methods=["GET"])
+@footballe.route("/", methods=["GET"])
 def play():
     return _render_game(schedule.puzzle_for(schedule.today()))
 
 
-@daily.route("/<int:number>", methods=["GET"])
+@footballe.route("/<int:number>", methods=["GET"])
 def play_past(number):
     puzzle = schedule.puzzle_by_number(number)
     if puzzle is None:
         abort(404)
     if _is_today(puzzle):
-        return redirect(url_for("daily.play"))
+        return redirect(url_for("footballe.play"))
     return _render_game(puzzle)
 
 
@@ -169,7 +169,7 @@ def _take_guess(puzzle):
     return jsonify(state=public_state(puzzle, guesses))
 
 
-@daily.route("/guess", methods=["POST"])
+@footballe.route("/guess", methods=["POST"])
 def guess():
     puzzle = schedule.puzzle_for(schedule.today())
     if puzzle is None:
@@ -177,7 +177,7 @@ def guess():
     return _take_guess(puzzle)
 
 
-@daily.route("/<int:number>/guess", methods=["POST"])
+@footballe.route("/<int:number>/guess", methods=["POST"])
 def guess_past(number):
     puzzle = schedule.puzzle_by_number(number)
     if puzzle is None:
@@ -185,7 +185,7 @@ def guess_past(number):
     return _take_guess(puzzle)
 
 
-@daily.route("/archive", methods=["GET"])
+@footballe.route("/archive", methods=["GET"])
 def archive():
     """
     Every puzzle that has already run, newest first, 10 to a page. Today's
@@ -201,4 +201,4 @@ def archive():
     # they count down from the total. Same numbers as schedule.puzzle_number().
     first = pagination.total - (pagination.page - 1) * ARCHIVE_PER_PAGE
     puzzles = [(first - i, puzzle) for i, puzzle in enumerate(pagination.items)]
-    return render_template("daily/archive.html", puzzles=puzzles, pagination=pagination)
+    return render_template("footballe/archive.html", puzzles=puzzles, pagination=pagination)

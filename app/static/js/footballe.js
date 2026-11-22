@@ -1,21 +1,21 @@
 /*
- * The daily puzzle page's behaviour (templates/daily/play.html).
+ * The Footballe puzzle page's behaviour (templates/footballe/play.html).
  *
  * This file never knows the answer. It works like this:
  *   1. Draw the page from `state`, the JSON the server put in the page.
  *   2. Let the player type letters (on-screen keyboard or real keyboard).
  *      Typing is purely local until they press Enter.
- *   3. On Enter, POST the guess to /daily/guess. The server checks it,
+ *   3. On Enter, POST the guess to /footballe/guess. The server checks it,
  *      saves it and replies with a fresh `state`.
  *   4. Redraw everything from that new state.
  * So the rules (colours, when facts unlock, game over) all live on the server
- * in app/daily/game.py; this file only displays what it's told.
+ * in app/footballe/game.py; this file only displays what it's told.
  */
 (function () {
   "use strict";
 
   var config = window.DAILY_CONFIG;
-  var state = JSON.parse(document.getElementById("daily-state").textContent);
+  var state = JSON.parse(document.getElementById("footballe-state").textContent);
   // The row being typed, not yet sent: one slot per letter ("" = empty),
   // and the slot the next letter goes into. Tapping a tile moves the cursor,
   // so any letter can be changed without deleting the ones after it.
@@ -42,12 +42,12 @@
     renderBoard(revealLastRow);
     renderKeyboard();
     renderResult();
-    $("daily-length").textContent = state.length + " letters · " + state.max_guesses + " guesses";
+    $("footballe-length").textContent = state.length + " letters · " + state.max_guesses + " guesses";
   }
 
   // ---- Fitting the screen ---------------------------------------------------
 
-  // .daily-play fills the screen from where it starts down to the bottom, so
+  // .footballe-play fills the screen from where it starts down to the bottom, so
   // the clues, board and keyboard are all visible without scrolling. The
   // board takes whatever height is left and sizes its tiles from it (CSS).
   // On short screens (phones) the site's menu bar would leave too little
@@ -56,10 +56,10 @@
   var SHORT_SCREEN = 760;
 
   function fitToScreen() {
-    var play = $("daily-play");
+    var play = $("footballe-play");
     var top = play.getBoundingClientRect().top + window.scrollY;
     var short = window.innerHeight < SHORT_SCREEN;
-    play.style.setProperty("--daily-top", (short ? 8 : top) + "px");
+    play.style.setProperty("--footballe-top", (short ? 8 : top) + "px");
     play.classList.add("fitted");
     return short ? top - 8 : 0;
   }
@@ -69,9 +69,9 @@
   // The page follows the device's setting until the player picks one with the
   // toggle; their pick is remembered in this browser. The saved pick is
   // applied by a tiny script at the top of play.html, before drawing.
-  var THEME_KEY = "tactification-daily-theme";
-  var page = document.querySelector(".daily");
-  var themeButton = $("daily-theme");
+  var THEME_KEY = "tactification-footballe-theme";
+  var page = document.querySelector(".footballe");
+  var themeButton = $("footballe-theme");
 
   function currentTheme() {
     if (page.dataset.theme) return page.dataset.theme;
@@ -95,15 +95,15 @@
 
   // ---- How to play ----------------------------------------------------------
 
-  var RULES_SEEN = "tactification-daily-rules-seen";
-  var rules = $("daily-how");
+  var RULES_SEEN = "tactification-footballe-rules-seen";
+  var rules = $("footballe-how");
 
   function showRules() {
     if (rules.showModal) rules.showModal();
     else rules.setAttribute("open", "");  // very old browsers: shown inline
   }
 
-  $("daily-help").addEventListener("click", function (event) {
+  $("footballe-help").addEventListener("click", function (event) {
     // Opened by mouse or touch: don't hand focus back to the ? button on
     // close, or the next Enter would reopen the rules instead of guessing.
     rules.dataset.blurOnClose = event.detail > 0 ? "1" : "";
@@ -122,12 +122,12 @@
   // they'll open. state.facts only ever contains the unlocked facts.
   function renderFacts() {
     [0, 1].forEach(function (i) {
-      var box = $("daily-fact-" + (i + 1));
+      var box = $("footballe-fact-" + (i + 1));
       var unlocked = i < state.facts.length;
-      box.className = "daily-clue" + (unlocked ? "" : " locked");
+      box.className = "footballe-clue" + (unlocked ? "" : " locked");
       box.textContent = "";
-      box.append(el("div", "daily-clue-label", i === 0 ? "First fact" : "Second fact"));
-      box.append(el("p", "daily-fact", unlocked
+      box.append(el("div", "footballe-clue-label", i === 0 ? "First fact" : "Second fact"));
+      box.append(el("p", "footballe-fact", unlocked
         ? state.facts[i]
         : i === 1 ? "Unlocks before your last guess"
         : "Unlocks after " + state.fact_unlock_after[i] + " guesses"));
@@ -137,10 +137,10 @@
   // One row per allowed guess. Played rows show the server's colours, the
   // next row shows what's being typed, the rest are empty.
   function renderBoard(revealLastRow) {
-    var board = $("daily-board");
+    var board = $("footballe-board");
     board.textContent = "";
     for (var r = 0; r < state.max_guesses; r++) {
-      var row = el("div", "daily-row");
+      var row = el("div", "footballe-row");
       row.style.setProperty("--n", state.length);
       board.style.setProperty("--rows", state.max_guesses);
       var played = state.rows[r];
@@ -150,7 +150,7 @@
 
       for (var i = 0; i < state.length; i++) {
         var mark = played ? played.marks[i] : null;
-        var tile = el("div", "daily-tile" + (mark ? " " + mark : letters[i] ? " filled" : ""), letters[i] || "");
+        var tile = el("div", "footballe-tile" + (mark ? " " + mark : letters[i] ? " filled" : ""), letters[i] || "");
         if (mark) {
           tile.setAttribute("aria-label", letters[i] + ", " + MARK_WORDS[mark]);
           tile.style.animationDelay = (i * 0.06) + "s";  // tiles flip one after another
@@ -174,13 +174,13 @@
       });
     });
 
-    var keyboard = $("daily-keyboard");
+    var keyboard = $("footballe-keyboard");
     keyboard.textContent = "";
     KEY_ROWS.forEach(function (keys) {
-      var row = el("div", "daily-krow");
+      var row = el("div", "footballe-krow");
       keys.split("").forEach(function (key) {
         var isEnter = key === "↵", isBack = key === "⌫";
-        var button = el("button", "daily-key" + (isEnter || isBack ? " wide" : "") + (best[key] ? " " + best[key] : ""),
+        var button = el("button", "footballe-key" + (isEnter || isBack ? " wide" : "") + (best[key] ? " " + best[key] : ""),
           isEnter ? "Enter" : key);
         button.type = "button";
         button.disabled = state.over;
@@ -196,19 +196,19 @@
 
   // Shown once the game is over: the answer, both facts, sources, share text.
   function renderResult() {
-    var box = $("daily-result");
+    var box = $("footballe-result");
     box.hidden = !state.over;
     if (!state.over) return;
 
     var reveal = state.reveal;
-    $("daily-result-title").textContent = state.won ? "Solved in " + state.rows.length : "The answer was";
-    $("daily-answer").textContent = reveal.display;
+    $("footballe-result-title").textContent = state.won ? "Solved in " + state.rows.length : "The answer was";
+    $("footballe-answer").textContent = reveal.display;
 
-    var facts = $("daily-answer-facts");
+    var facts = $("footballe-answer-facts");
     facts.textContent = "";
     reveal.facts.forEach(function (fact) { facts.append(el("li", null, fact)); });
 
-    var sources = $("daily-sources");
+    var sources = $("footballe-sources");
     // Only http(s) addresses become links (the admin form and the importer
     // also check this), so a bad source can never run script on click.
     var links = reveal.sources.map(function (url) {
@@ -225,7 +225,7 @@
       sources.append(link);
     });
 
-    $("daily-share").value = shareText();
+    $("footballe-share").value = shareText();
   }
 
   // Spoiler-free: colours only, never letters.
@@ -234,13 +234,13 @@
       return row.marks.map(function (mark) { return EMOJI[mark]; }).join("");
     });
     var score = (state.won ? state.rows.length : "X") + "/" + state.max_guesses;
-    return "Tactification Daily #" + state.number + " " + score + "\n" + rows.join("\n") + "\n" + config.shareUrl;
+    return "Footballe #" + state.number + " " + score + "\n" + rows.join("\n") + "\n" + config.shareUrl;
   }
 
-  function setStatus(text) { $("daily-status").textContent = text || ""; }
+  function setStatus(text) { $("footballe-status").textContent = text || ""; }
 
   function shakeRow() {
-    var row = $("daily-board").children[state.rows.length];
+    var row = $("footballe-board").children[state.rows.length];
     if (!row) return;
     row.classList.remove("shake");
     void row.offsetWidth;  // restart the animation if it's already shaking
@@ -336,7 +336,7 @@
         render(true);
         if (state.over) {
           // Let the last row finish flipping, then bring the result into view.
-          setTimeout(function () { $("daily-result").scrollIntoView({ behavior: "smooth", block: "start" }); }, 900);
+          setTimeout(function () { $("footballe-result").scrollIntoView({ behavior: "smooth", block: "start" }); }, 900);
         }
         if (state.over) setStatus(state.won ? "Got it in " + state.rows.length + "." : "Out of guesses.");
         else if (state.facts.length > before) setStatus(state.facts.length === 1 ? "First fact unlocked." : "Second fact unlocked.");
@@ -361,7 +361,7 @@
       // Enter on a focused control (Copy, ?, theme) activates it; anywhere
       // else, including the on-screen keys, it sends the guess.
       var control = event.target.closest("button, a, [role=button]");
-      if (control && !control.closest(".daily-key, .daily-tile")) return;
+      if (control && !control.closest(".footballe-key, .footballe-tile")) return;
       event.preventDefault();
       press("ENTER");
     } else if (event.key === "Backspace" || event.key === "Delete") {
@@ -375,13 +375,13 @@
     }
   });
 
-  $("daily-copy").addEventListener("click", function () {
-    var box = $("daily-share");
-    function copied() { $("daily-copy-status").textContent = "Copied. Paste it anywhere."; }
+  $("footballe-copy").addEventListener("click", function () {
+    var box = $("footballe-share");
+    function copied() { $("footballe-copy-status").textContent = "Copied. Paste it anywhere."; }
     function fallback() {
       box.focus();
       box.select();
-      $("daily-copy-status").textContent = "Selected. Press Ctrl+C or ⌘C to copy.";
+      $("footballe-copy-status").textContent = "Selected. Press Ctrl+C or ⌘C to copy.";
     }
     if (navigator.clipboard) navigator.clipboard.writeText(box.value).then(copied, fallback);
     else fallback();

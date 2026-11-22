@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 
-{# Past daily puzzles, newest first, 10 a page. Route: archive() in
-   app/daily/views.py. Today's puzzle never appears here. #}
+{# Past Footballe puzzles, newest first, 10 a page. Route: archive() in
+   app/footballe/views.py. Today's puzzle never appears here. #}
 
 {% block meta %}
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<meta name="description" content="Every past Tactification Daily puzzle: the answer and the facts behind it.">
+<meta name="description" content="Every past Footballe puzzle: the answer and the facts behind it.">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
 <style>
   .archive-card { border: 1px solid #e0e6ed; border-left: 4px solid #0a8c4a; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; background: #fff; }
@@ -22,13 +22,13 @@
 {% endblock %}
 
 {% block title %}
-<title>Past puzzles | Tactification Daily</title>
+<title>Past puzzles | Footballe</title>
 {% endblock %}
 
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <h2 class="mb-0">Past puzzles</h2>
-  <a class="btn btn-success btn-sm" href="{{ url_for('daily.play') }}">Play today's puzzle</a>
+  <a class="btn btn-success btn-sm" href="{{ url_for('footballe.play') }}">Play today's puzzle</a>
 </div>
 
 {% for number, puzzle in puzzles %}
@@ -56,11 +56,11 @@
 {% if pagination.pages > 1 %}
 <nav class="d-flex justify-content-center align-items-center gap-3 my-4" aria-label="Past puzzle pages">
   {% if pagination.has_prev %}
-  <a href="{{ url_for('daily.archive', page=pagination.prev_num) }}" class="btn btn-outline-dark">‹ Newer</a>
+  <a href="{{ url_for('footballe.archive', page=pagination.prev_num) }}" class="btn btn-outline-dark">‹ Newer</a>
   {% endif %}
   <span class="text-muted small">Page {{ pagination.page }} of {{ pagination.pages }}</span>
   {% if pagination.has_next %}
-  <a href="{{ url_for('daily.archive', page=pagination.next_num) }}" class="btn btn-outline-dark">Older ›</a>
+  <a href="{{ url_for('footballe.archive', page=pagination.next_num) }}" class="btn btn-outline-dark">Older ›</a>
   {% endif %}
 </nav>
 {% endif %}

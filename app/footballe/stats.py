@@ -1,6 +1,6 @@
 """
-Totals for each daily puzzle: how many started, won and lost, and the
-average number of guesses for a win. Stored as counters in DailyStats.
+Totals for each Footballe puzzle: how many started, won and lost, and the
+average number of guesses for a win. Stored as counters in FootballeStats.
 
 The counters are bumped with a single SQL statement each ("insert the row,
 or add 1 if it's there"), so two players finishing at the same moment can't
@@ -9,17 +9,17 @@ overwrite each other's count.
 from sqlalchemy.dialects.sqlite import insert
 
 from app import db
-from app.models import DailyStats
+from app.models import FootballeStats
 
 COUNTERS = ("started", "won", "lost", "won_guesses")
 
 
 def _bump(puzzle, **amounts):
     values = {name: amounts.get(name, 0) for name in COUNTERS}
-    statement = insert(DailyStats).values(puzzle_id=puzzle.id, **values)
+    statement = insert(FootballeStats).values(puzzle_id=puzzle.id, **values)
     statement = statement.on_conflict_do_update(
-        index_elements=[DailyStats.puzzle_id],
-        set_={name: getattr(DailyStats, name) + amount for name, amount in amounts.items()},
+        index_elements=[FootballeStats.puzzle_id],
+        set_={name: getattr(FootballeStats, name) + amount for name, amount in amounts.items()},
     )
     db.session.execute(statement)
     db.session.commit()
@@ -41,7 +41,7 @@ def record_finish(puzzle, won, guesses):
 def summarise(puzzles):
     """{puzzle.id: totals} for the given puzzles; zeros for a puzzle nobody has played."""
     ids = [puzzle.id for puzzle in puzzles]
-    rows = {row.puzzle_id: row for row in DailyStats.query.filter(DailyStats.puzzle_id.in_(ids))} if ids else {}
+    rows = {row.puzzle_id: row for row in FootballeStats.query.filter(FootballeStats.puzzle_id.in_(ids))} if ids else {}
     summary = {}
     for puzzle in puzzles:
         row = rows.get(puzzle.id)

@@ -1,6 +1,6 @@
 """
 The admin form for writing a puzzle. The validators enforce the rules from
-.claude/skills/daily-puzzle/SKILL.md that a form can check: answer length,
+.claude/skills/footballe/SKILL.md that a form can check: answer length,
 letters only, at least one source URL, no two puzzles on the same day.
 Whether the facts are *true* is for the person approving to check.
 """

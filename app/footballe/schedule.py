@@ -50,7 +50,7 @@ def puzzle_for(day):
 
 def puzzle_number(puzzle):
     """
-    The number shown to players, "Tactification Daily #14": how many approved
+    The number shown to players, "Footballe #14": how many approved
     puzzles have run up to and including this one's day. Past days never
     change, so a puzzle keeps its number.
     """

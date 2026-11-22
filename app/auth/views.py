@@ -35,7 +35,7 @@ def _safe_next():
     """
     The ?next= page to go to after logging in or saving, or None.
 
-    Only a path on this site is allowed ("/daily/admin"). Anything else --
+    Only a path on this site is allowed ("/footballe/admin"). Anything else --
     "https://evil.example", "//evil.example", "/\\evil.example" -- is dropped,
     or a crafted link could send someone to another site straight after a
     real login (an "open redirect", handy for phishing).

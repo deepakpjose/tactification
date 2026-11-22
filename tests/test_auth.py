@@ -305,7 +305,7 @@ def test_form_show_helpers(app_instance):
 
 
 @pytest.mark.parametrize("target, expected", [
-    ("/daily/admin", "/daily/admin"),
+    ("/footballe/admin", "/footballe/admin"),
     ("https://evil.example/", "/"),
     ("//evil.example/", "/"),
     ("/\\evil.example", "/"),

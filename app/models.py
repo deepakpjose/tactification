@@ -499,14 +499,14 @@ class NewsletterDigest(db.Model):
 
 class FactPuzzle(db.Model):
     """
-    One daily puzzle: the answer players spell out, plus the two facts that
-    unlock as they guess. The rules live in app/daily/game.py.
+    One Footballe puzzle: the answer players spell out, plus the two facts that
+    unlock as they guess. The rules live in app/footballe/game.py.
 
     Lifecycle:
       draft     -- approved is False. Never shown to players. Facts drafted by
                    AI start here until a person has checked them.
       queued    -- approved, no day yet. The next free day takes the oldest
-                   queued puzzle (app/daily/schedule.py).
+                   queued puzzle (app/footballe/schedule.py).
       scheduled -- approved with a day. That's the day it runs; a puzzle can
                    be pinned to a date (an anniversary, say) from the admin.
     `day` is unique, so two puzzles can never claim the same date.
@@ -549,9 +549,9 @@ class FactPuzzle(db.Model):
 
 
 
-class DailyStats(db.Model):
+class FootballeStats(db.Model):
     """
-    Running totals for one daily puzzle, for the admin page. Only counts are
+    Running totals for one Footballe puzzle, for the admin page. Only counts are
     kept -- nothing about individual games or players.
 
       started      players who made a first valid guess
@@ -560,7 +560,7 @@ class DailyStats(db.Model):
                    win is won_guesses / won
 
     started - won - lost is how many gave up part way. Counts go up in
-    app/daily/stats.py; someone who clears cookies and replays counts again.
+    app/footballe/stats.py; someone who clears cookies and replays counts again.
     """
 
     __tablename__ = "daily_stats"
@@ -571,5 +571,5 @@ class DailyStats(db.Model):
     won_guesses = db.Column(db.Integer, default=0, nullable=False)
 
     def __repr__(self):
-        return "<DailyStats puzzle=%r started=%d won=%d lost=%d>" % (
+        return "<FootballeStats puzzle=%r started=%d won=%d lost=%d>" % (
             self.puzzle_id, self.started, self.won, self.lost)
