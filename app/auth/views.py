@@ -388,7 +388,7 @@ def deleteposters(id):
     db.session.delete(post)
     db.session.commit()
 
-    logging.info('file deletion {:s} from db is success'.format(post.doc))
+    logging.info('post %d deleted from db', id)
     return redirect(_safe_next() or url_for("main.index"))
 
 @auth.route("/writetrivias", methods=["GET", "POST"])

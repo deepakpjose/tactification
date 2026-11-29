@@ -5,55 +5,46 @@
 {% endblock %}
 
 {% block content %}
-<div class="mb-4">
-  <h5 class="fw-bold text-uppercase" style="letter-spacing:0.08em;">
-    #{{ tag }}
-  </h5>
-  <p class="text-muted small">{{ posts|length + trivias|length }} result{{ 's' if (posts|length + trivias|length) != 1 }}</p>
+{% set total = posts|length + trivias|length %}
+<div class="page-intro">
+  <h1><span class="tag-hash">#</span>{{ tag }}</h1>
+  <p>{{ total }} result{{ 's' if total != 1 }}</p>
 </div>
 
 {% if posts %}
-<div class="d-flex align-items-center mb-3">
-  <span class="divider-title">Articles</span>
-  <div class="flex-grow-1 ms-3" style="height:2px; background: linear-gradient(90deg, #0a8c4a, rgba(10,140,74,0));"></div>
+<div class="section-head">
+  <h2 class="divider-title"><i class="bi bi-journal-richtext" aria-hidden="true"></i>Articles</h2>
+  <span class="section-line"></span>
 </div>
-
-{% for post in posts %}
-<div class="row justify-content-end mb-1">
-  <div class="col-2">
+<ol class="archive-list">
+  {% for post in posts %}
+  <li class="archive-item">
     <a href="{{ url_for('main.post', id=post.id, header=post.header) }}">
-      <h6 class="font-weight-normal text-dark text-left">{{ post.date }}</h6>
+      <span class="archive-date">{{ post.date }}</span>
+      <span class="archive-title">{{ post.header }}</span>
+      <span></span>
     </a>
-  </div>
-  <div class="col-10">
-    <a href="{{ url_for('main.post', id=post.id, header=post.header) }}">
-      <h6 class="font-weight-normal text-dark text-left">{{ post.header }}</h6>
-    </a>
-  </div>
-</div>
-{% endfor %}
+  </li>
+  {% endfor %}
+</ol>
 {% endif %}
 
 {% if trivias %}
-<div class="d-flex align-items-center mb-3 mt-4">
-  <span class="divider-title">Trivias</span>
-  <div class="flex-grow-1 ms-3" style="height:2px; background: linear-gradient(90deg, #0a8c4a, rgba(10,140,74,0));"></div>
+<div class="section-head accent-gold">
+  <h2 class="divider-title"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i>Trivia</h2>
+  <span class="section-line"></span>
 </div>
-
-{% for trivia in trivias %}
-<div class="row justify-content-end mb-1">
-  <div class="col-2">
+<ol class="archive-list">
+  {% for trivia in trivias %}
+  <li class="archive-item">
     <a href="{{ url_for('main.trivia', id=trivia.id, header=trivia.header) }}">
-      <h6 class="font-weight-normal text-dark text-left">{{ trivia.date }}</h6>
+      <span class="archive-date">{{ trivia.date }}</span>
+      <span class="archive-title">{{ trivia.header }}</span>
+      <span></span>
     </a>
-  </div>
-  <div class="col-10">
-    <a href="{{ url_for('main.trivia', id=trivia.id, header=trivia.header) }}">
-      <h6 class="font-weight-normal text-dark text-left">{{ trivia.header }}</h6>
-    </a>
-  </div>
-</div>
-{% endfor %}
+  </li>
+  {% endfor %}
+</ol>
 {% endif %}
 
 {% if not posts and not trivias %}

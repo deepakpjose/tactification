@@ -66,32 +66,22 @@
 
   // ---- Light and dark -------------------------------------------------------
 
-  // The page follows the device's setting until the player picks one with the
-  // toggle; their pick is remembered in this browser. The saved pick is
-  // applied by a tiny script at the top of play.html, before drawing.
-  var THEME_KEY = "tactification-footballe-theme";
-  var page = document.querySelector(".footballe");
+  // The toggle flips the site-wide mode (window.tactTheme, set up in
+  // base.html), the same one as the button in the nav.
   var themeButton = $("footballe-theme");
 
-  function currentTheme() {
-    if (page.dataset.theme) return page.dataset.theme;
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-  }
-
   function showThemeButton() {
-    var other = currentTheme() === "dark" ? "light" : "dark";
+    var other = window.tactTheme.get() === "dark" ? "light" : "dark";
     themeButton.setAttribute("aria-label", "Switch to " + other + " mode");
     themeButton.title = "Switch to " + other + " mode";
     themeButton.firstElementChild.className = "bi " + (other === "light" ? "bi-sun-fill" : "bi-moon-stars-fill");
   }
 
   themeButton.addEventListener("click", function (event) {
-    var next = currentTheme() === "dark" ? "light" : "dark";
-    page.dataset.theme = next;
-    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* not remembered, still switched */ }
-    showThemeButton();
+    window.tactTheme.toggle();
     if (event.detail > 0) themeButton.blur();  // keep Enter for guessing
   });
+  document.addEventListener("tact:theme", showThemeButton);
 
   // ---- How to play ----------------------------------------------------------
 

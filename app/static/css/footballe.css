@@ -2,22 +2,21 @@
  * Styles for the Footballe puzzle page (templates/footballe/play.html).
  * Everything is scoped under .footballe so it can't affect the rest of the site.
  *
- * Two themes. Dark is the site's dark card colour with Tactification's
- * green; light is the same on white. The page follows the device setting
- * unless the player has picked one with the toggle (data-theme on .footballe).
- * Colours are only ever set through these variables.
+ * Two themes, following the site-wide light/dark mode (data-bs-theme on
+ * <html>, set in base.html; the toggle here and the one in the nav both
+ * flip it). Colours are only ever set through these variables.
  */
 .footballe {
-  --d-bg: #0b1224;
-  --d-surface: #131d35;
-  --d-line: #2a3756;
-  --d-fg: #eef2f5;
-  --d-muted: #9aa8bf;
-  --d-accent: #1fb766;
+  --d-bg: #13201a;
+  --d-surface: #1b2c23;
+  --d-line: #2c4235;
+  --d-fg: #e8f1eb;
+  --d-muted: #9db1a5;
+  --d-accent: #4ade80;
   --d-hit: #2a9f5a;      /* green tile: right letter, right place */
   --d-close: #d9a521;    /* yellow tile: in the name, wrong place */
-  --d-miss: #3b4660;     /* grey tile: not in the name */
-  --d-key: #243150;
+  --d-miss: #3f5247;     /* grey tile: not in the name */
+  --d-key: #23372b;
   --d-shadow: rgba(0, 0, 0, 0.25);
   max-width: 620px;
   margin: 0 auto;
@@ -30,33 +29,18 @@
   gap: 18px;
 }
 
-.footballe[data-theme="light"] {
+[data-bs-theme="light"] .footballe {
   --d-bg: #ffffff;
-  --d-surface: #f1f4f8;
-  --d-line: #d3dae6;
-  --d-fg: #0b1224;
-  --d-muted: #5b6880;
-  --d-accent: #0a8c4a;
+  --d-surface: #e9f0e8;
+  --d-line: #dbe4da;
+  --d-fg: #13201a;
+  --d-muted: #52625a;
+  --d-accent: #0f7a3d;
   --d-hit: #2a9f5a;
   --d-close: #d9a521;
   --d-miss: #7d879b;
-  --d-key: #dfe5ee;
-  --d-shadow: rgba(11, 18, 36, 0.12);
-}
-@media (prefers-color-scheme: light) {
-  .footballe:not([data-theme]) {
-    --d-bg: #ffffff;
-    --d-surface: #f1f4f8;
-    --d-line: #d3dae6;
-    --d-fg: #0b1224;
-    --d-muted: #5b6880;
-    --d-accent: #0a8c4a;
-    --d-hit: #2a9f5a;
-    --d-close: #d9a521;
-    --d-miss: #7d879b;
-    --d-key: #dfe5ee;
-    --d-shadow: rgba(11, 18, 36, 0.12);
-  }
+  --d-key: #e1eae0;
+  --d-shadow: rgba(12, 48, 26, 0.10);
 }
 
 /* The play area: from where it starts to the bottom of the screen (footballe.js

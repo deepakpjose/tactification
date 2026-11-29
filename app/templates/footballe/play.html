@@ -17,7 +17,6 @@
 <meta property="og:title" content="Footballe">
 <meta property="og:description" content="The daily football word game. Guess the name in 6 or 7 tries, with fascinating facts as clues.">
 <meta property="og:url" content="{{ url_for('footballe.play', _external=True) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/footballe.css') }}">
 {% endblock %}
 
@@ -27,15 +26,6 @@
 
 {% block content %}
 <main class="footballe" role="main">
-  {# Applies a saved light/dark choice before anything is drawn, so the page
-     doesn't flash the other theme. With no saved choice the device's
-     setting is used (see footballe.css). The toggle is in footballe.js. #}
-  <script>
-    try {
-      var footballeTheme = localStorage.getItem("tactification-footballe-theme");
-      if (footballeTheme === "light" || footballeTheme === "dark") document.currentScript.parentElement.dataset.theme = footballeTheme;
-    } catch (e) {}
-  </script>
   {# Everything needed to play (clues, board, keyboard) sits in .footballe-play,
      which footballe.js sizes to the height of the screen so nothing scrolls.
      The rules are in a pop-up, and the result appears below once the game

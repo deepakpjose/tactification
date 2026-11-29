@@ -4,7 +4,35 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="theme-color" content="#0b1e3b">
+    <meta name="theme-color" content="#f4f7f3" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0b1410" media="(prefers-color-scheme: dark)">
+    <meta name="color-scheme" content="light dark">
+    {# Light/dark: the reader's saved pick, else the device setting. Runs
+       before anything is drawn so the page never flashes the other mode.
+       The toggle in the nav calls window.tactTheme.toggle(). #}
+    <script>
+    (function () {
+      var KEY = "tactification-theme", root = document.documentElement, saved = null;
+      try { saved = localStorage.getItem(KEY) || localStorage.getItem("tactification-footballe-theme"); } catch (e) {}
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      function apply(t) { root.setAttribute("data-bs-theme", t); }
+      apply(saved === "light" || saved === "dark" ? saved : (mq && mq.matches ? "dark" : "light"));
+      window.tactTheme = {
+        get: function () { return root.getAttribute("data-bs-theme"); },
+        toggle: function () {
+          var next = this.get() === "dark" ? "light" : "dark";
+          apply(next);
+          try { localStorage.setItem(KEY, next); } catch (e) {}
+          document.dispatchEvent(new CustomEvent("tact:theme", { detail: next }));
+          return next;
+        }
+      };
+      if (mq && mq.addEventListener) mq.addEventListener("change", function (e) {
+        var s = null; try { s = localStorage.getItem(KEY); } catch (err) {}
+        if (!s) { apply(e.matches ? "dark" : "light"); document.dispatchEvent(new CustomEvent("tact:theme", { detail: window.tactTheme.get() })); }
+      });
+    }());
+    </script>
     {% block meta %}
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     {% endblock %}
@@ -16,7 +44,6 @@
     <!-- Resource hints for external origins -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
-    <link rel="dns-prefetch" href="https://giscus.app">
 
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
     <link rel="preload" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" as="style">
@@ -26,113 +53,10 @@
     </noscript>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- Inlined critical CSS (nav + footer) to eliminate render-blocking requests -->
-    <style>
-    .nav-sporty {
-      background-color: #0b1e3b;
-      background: linear-gradient(90deg, #0b1e3b 0%, #1565c0 80%, #1976d2 100%);
-      border-radius: 14px;
-      padding: 0.75rem 1rem;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
-      color: #f7f9fb;
-    }
-    .nav-sporty .navbar-brand,
-    .nav-sporty .nav-link {
-      color: #f7f9fb !important;
-    }
-    .nav-sporty .nav-link {
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 700;
-      margin-left: 0.75rem;
-      margin-right: 0.75rem;
-    }
-    .nav-sporty .nav-link:hover,
-    .nav-sporty .nav-link:focus {
-      color: #e8ffcc !important;
-    }
-    .badge-match {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      color: #e8ffcc;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-left: 0.35rem;
-    }
-    @media (max-width: 767.98px) {
-      .nav-sporty { border-radius: 10px; }
-      .nav-sporty .nav-link { margin-left: 0; margin-right: 0; }
-    }
-    .nav-sporty .navbar-toggler {
-      border-color: rgba(255, 255, 255, 0.45);
-    }
-    .nav-sporty .navbar-toggler-icon {
-      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255,255,255,0.85%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
-    }
-    @media (max-width: 991.98px) {
-      .nav-sporty .navbar-collapse {
-        padding: 0.5rem 0;
-        background-color: rgba(11, 30, 59, 0.9);
-        border-radius: 0 0 10px 10px;
-      }
-    }
-    .footer {
-      position: absolute;
-      bottom: 0;
-      width: 100%;
-      height: 60px;
-      line-height: 60px;
-      background-color: #f5f5f5;
-    }
-    .navbar-nav.navbar-center {
-      margin-left: auto;
-      margin-right: auto;
-      left: 0;
-      right: 0;
-    }
-    .topics-sidebar {
-      position: sticky;
-      top: 1rem;
-      padding-right: 0.75rem;
-      border-right: 1px solid #e0e6ed;
-    }
-    .topics-label {
-      font-size: 0.65rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: #aaa;
-      margin-bottom: 0.5rem;
-      display: block;
-    }
-    .topic-pill {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: #0b1e3b;
-      text-decoration: none;
-      padding: 0.25rem 0.4rem;
-      border-radius: 4px;
-      font-size: 0.78rem;
-      transition: background 0.15s, color 0.15s;
-    }
-    .topic-pill:hover {
-      background: #1565c0;
-      color: #fff;
-    }
-    .topic-count {
-      font-size: 0.65rem;
-      opacity: 0.5;
-    }
-    /* Reserve a fixed-ratio box for post images so the layout never
-       shifts while they load (CLS). */
-    .img-hero,
-    .card-img-top {
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      width: 100%;
-    }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 
     <!-- Google tag (gtag.js) - deferred page view -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-K9MBN1P6K2"></script>
@@ -146,45 +70,40 @@
 
 </head>
 <body>
-    <div class="container">
-        <nav class="navbar navbar-expand-lg navbar-dark nav-sporty mb-4">
-            <a class="navbar-brand fw-bold text-uppercase" href="{{ url_for('main.index') }}">
-              Tactification
-              <span class="badge badge-match">Football</span>
+    {% set ep = request.endpoint or '' %}
+    <header class="site-header">
+      <div class="container">
+        <nav class="navbar navbar-expand-lg site-nav" aria-label="Main">
+            <a class="site-brand" href="{{ url_for('main.index') }}">
+              <span class="site-brand-ball" aria-hidden="true"><i class="bi bi-dribbble"></i></span>
+              <span class="site-brand-word">Tactification</span>
             </a>
-            <button class="navbar-toggler" type="button"
-                    data-toggle="collapse" data-target="#navbarSupportedContent"
-                    data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-                    aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+            <div class="d-flex align-items-center gap-2 order-lg-last ms-auto ms-lg-3">
+                <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">
+                    <i class="bi bi-moon-stars-fill" aria-hidden="true"></i><i class="bi bi-sun-fill" aria-hidden="true"></i>
+                </button>
+                <button class="navbar-toggler" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <i class="bi bi-list fs-4" aria-hidden="true"></i>
+                </button>
+            </div>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item active">
-                        <a class="nav-link" href="{{ url_for('main.index') }}">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('main.postindex')}}">Articles</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('main.triviasindex')}}">Trivias</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('main.socialmedia')}}">Clout Count</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('footballe.play') }}">Footballe</a>
-                    </li>
+                <ul class="navbar-nav ms-lg-auto">
+                    <li class="nav-item"><a class="nav-link{% if ep == 'main.index' %} active{% endif %}" href="{{ url_for('main.index') }}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link{% if ep in ('main.postindex', 'main.post') %} active{% endif %}" href="{{ url_for('main.postindex')}}">Articles</a></li>
+                    <li class="nav-item"><a class="nav-link{% if ep in ('main.triviasindex', 'main.trivia') %} active{% endif %}" href="{{ url_for('main.triviasindex')}}">Trivia</a></li>
+                    <li class="nav-item"><a class="nav-link{% if ep == 'main.socialmedia' %} active{% endif %}" href="{{ url_for('main.socialmedia')}}">Clout Count</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-new{% if ep.startswith('footballe.') %} active{% endif %}" href="{{ url_for('footballe.play') }}">Footballe</a></li>
                     {% if current_user.is_authenticated %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('auth.dashboard') }}">Dashboard</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link{% if ep == 'auth.dashboard' %} active{% endif %}" href="{{ url_for('auth.dashboard') }}">Dashboard</a></li>
                     {% endif %}
                 </ul>
             </div>
         </nav>
-    </div> 
-    <div class="container">
+      </div>
+    </header>
+    <div class="container mb-5">
         {{ render_messages(container=False, dismissible=True) }}
         <div class="row">
             {% if nav_tags %}
@@ -199,7 +118,7 @@
                         {% endfor %}
                     </div>
                     {% if nav_tags|length > 20 %}
-                    <button id="tags-more-btn" class="topic-pill mt-1" style="background:none;border:none;cursor:pointer;color:#0a8c4a;font-size:0.72rem;">
+                    <button id="tags-more-btn" class="topics-more mt-1" type="button">
                         More &rsaquo;
                     </button>
                     {% endif %}
@@ -213,31 +132,35 @@
             </div>
         </div>
     </div>
-    <br>
     {% block footer %}
-    	<!-- footer --!>
         <footer class="page-footer">
-            <div class="newsletter-signup text-center mb-3">
-                <form method="post" action="{{ url_for('newsletter.subscribe') }}" class="d-inline-flex flex-wrap justify-content-center" style="gap:0.5rem;">
+          <div class="container footer-inner">
+            <div class="footer-news">
+                <h2>Never miss a story</h2>
+                <p>A quarterly digest of new articles and trivia. No spam, ever.</p>
+                <form method="post" action="{{ url_for('newsletter.subscribe') }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <input type="email" name="email" class="form-control form-control-sm" placeholder="you@example.com" required style="max-width:220px;">
-                    <button type="submit" class="btn btn-success btn-sm">Subscribe</button>
+                    <label class="visually-hidden" for="footer-email">Email address</label>
+                    <input type="email" id="footer-email" name="email" class="form-control" placeholder="you@example.com" required>
+                    <button type="submit" class="btn btn-tact">Subscribe</button>
                 </form>
-                <div class="small text-muted mt-1">Get a quarterly digest of new posts -- no spam.</div>
             </div>
-    	    <!-- copyright --!>
-            <div class="footer-copyright text-center"> &copy; 2021–{{ current_year }}
-              <a href="{{ url_for('main.aboutme') }}"> About Me</a>
-              <a href="https://www.youtube.com/channel/UCFH1LgC-SJ63ZDu8UtLgikg"> Youtube</a>
-              <a href="https://x.com/deepakpjose"> Twitter</a>
+            <div class="footer-links">
+              <span>&copy; 2021–{{ current_year }} Tactification</span>
+              <a href="{{ url_for('main.aboutme') }}"><i class="bi bi-person-circle" aria-hidden="true"></i>About</a>
+              <a href="https://www.youtube.com/channel/UCFH1LgC-SJ63ZDu8UtLgikg"><i class="bi bi-youtube" aria-hidden="true"></i>YouTube</a>
+              <a href="https://x.com/deepakpjose"><i class="bi bi-twitter-x" aria-hidden="true"></i>X</a>
             </div>
-    	    <!-- copyright --!>
+          </div>
         </footer>
-    	<!-- footer --!>
     {% endblock %}
 
     {{ bootstrap.load_js() }}
     <script>
+    document.getElementById('theme-toggle').addEventListener('click', function (e) {
+        window.tactTheme.toggle();
+        if (e.detail > 0) this.blur();
+    });
     (function () {
         var btn = document.getElementById('tags-more-btn');
         if (!btn) return;

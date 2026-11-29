@@ -5,16 +5,19 @@
 {% endblock %}
 
 {% block content %}
-<h2 class="mb-4">Club YouTube Followers</h2>
+<div class="page-intro">
+  <h1>Clout Count</h1>
+  <p>Club YouTube subscribers, league by league, month by month.</p>
+</div>
 {% if not month_labels %}
 <p class="text-muted mb-4">No data yet &mdash; check back after the next monthly refresh.</p>
 {% endif %}
 
 {% for league in league_order %}
 {% set clubs = clubs_by_league.get(league, []) %}
-<div class="d-flex align-items-center mb-3">
-  <span class="divider-title">{{ league_labels[league] }}</span>
-  <div class="flex-grow-1 ms-3" style="height:2px; background: linear-gradient(90deg, #0a8c4a, rgba(10,140,74,0));"></div>
+<div class="section-head">
+  <h2 class="divider-title">{{ league_labels[league] }}</h2>
+  <span class="section-line"></span>
 </div>
 <div class="table-responsive mb-5">
 <table class="table table-striped table-sm">

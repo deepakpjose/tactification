@@ -6,18 +6,17 @@
 {% block meta %}
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <meta name="description" content="Every past Footballe puzzle: the answer and the facts behind it.">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
 <style>
-  .archive-card { border: 1px solid #e0e6ed; border-left: 4px solid #0a8c4a; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; background: #fff; }
-  .archive-meta { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6880; }
-  .archive-reveal > summary { cursor: pointer; color: #0a8c4a; font-weight: 600; font-size: 0.9rem; margin-top: 4px; }
+  .archive-card { border: 1px solid var(--t-line); border-left: 5px solid var(--t-green); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; background: var(--t-surface); }
+  .archive-meta { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--t-muted); }
+  .archive-reveal > summary { cursor: pointer; color: var(--t-green); font-weight: 600; font-size: 0.9rem; margin-top: 4px; }
   .archive-answer { font-size: 1.35rem; font-weight: 800; text-transform: uppercase; margin: 8px 0 8px; }
-  .archive-topic { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #0a8c4a;
-    border: 1px solid #0a8c4a; border-radius: 999px; padding: 2px 8px; vertical-align: middle; margin-left: 6px; }
+  .archive-topic { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--t-green);
+    border: 1px solid var(--t-green); border-radius: 999px; padding: 2px 8px; vertical-align: middle; margin-left: 6px; }
   .archive-facts { margin: 0 0 6px; padding-left: 1.2rem; }
   .archive-facts li { margin-bottom: 4px; font-style: italic; }
   .archive-sources { font-size: 0.85rem; margin: 0; }
-  .archive-sources a { color: #0a8c4a; }
+  .archive-sources a { color: var(--t-green); }
 </style>
 {% endblock %}
 
@@ -27,8 +26,8 @@
 
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h2 class="mb-0">Past puzzles</h2>
-  <a class="btn btn-success btn-sm" href="{{ url_for('footballe.play') }}">Play today's puzzle</a>
+  <h1 class="mb-0">Past puzzles</h1>
+  <a class="btn btn-tact btn-sm" href="{{ url_for('footballe.play') }}">Play today's puzzle</a>
 </div>
 
 {% for number, puzzle in puzzles %}
@@ -56,11 +55,11 @@
 {% if pagination.pages > 1 %}
 <nav class="d-flex justify-content-center align-items-center gap-3 my-4" aria-label="Past puzzle pages">
   {% if pagination.has_prev %}
-  <a href="{{ url_for('footballe.archive', page=pagination.prev_num) }}" class="btn btn-outline-dark">‹ Newer</a>
+  <a href="{{ url_for('footballe.archive', page=pagination.prev_num) }}" class="btn btn-ghost">‹ Newer</a>
   {% endif %}
   <span class="text-muted small">Page {{ pagination.page }} of {{ pagination.pages }}</span>
   {% if pagination.has_next %}
-  <a href="{{ url_for('footballe.archive', page=pagination.next_num) }}" class="btn btn-outline-dark">Older ›</a>
+  <a href="{{ url_for('footballe.archive', page=pagination.next_num) }}" class="btn btn-ghost">Older ›</a>
   {% endif %}
 </nav>
 {% endif %}
