@@ -473,6 +473,19 @@ a:hover { color: var(--t-red); }
 .form-control { background-color: var(--t-surface); border-color: var(--t-line); color: var(--t-text); }
 .form-control:focus { border-color: var(--t-pitch); box-shadow: 0 0 0 0.2rem var(--t-pitch-soft); background-color: var(--t-surface); color: var(--t-text); }
 .alert { border-radius: 14px; }
+/* Bootstrap-Flask's render_form writes two Bootstrap 4 classes that
+   Bootstrap 5 dropped; give them the Bootstrap 5 look. */
+.form-group { margin-bottom: 1rem; }
+.form-control-file {
+  display: block; width: 100%; padding: 0.375rem 0.75rem; font-size: 1rem;
+  color: var(--t-text); background: var(--t-surface);
+  border: 1px solid var(--t-line); border-radius: 0.375rem;
+}
+.form-control-file::file-selector-button {
+  margin: -0.375rem 0.75rem -0.375rem -0.75rem; padding: 0.375rem 0.75rem;
+  border: 0; border-right: 1px solid var(--t-line);
+  background: var(--t-surface-2); color: var(--t-text);
+}
 
 /* Reserve a fixed-ratio box for post images so the layout never shifts
    while they load (CLS). */
