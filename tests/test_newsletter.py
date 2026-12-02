@@ -144,8 +144,31 @@ def test_subscribe_reports_email_failure(client, app_instance, monkeypatch):
         "Something went wrong sending the confirmation email. Please try again later."
     ]
     with app_instance.app_context():
-        # Kept, so trying again reuses the row instead of clashing on the email.
+        # Nothing saved when the confirmation email can't be sent.
+        assert NewsletterSubscriber.query.filter_by(email="x@example.com").count() == 0
+
+    # Trying again once email works stores the subscriber normally.
+    sent = []
+    monkeypatch.setattr("app.newsletter.views.send_email", lambda **kw: sent.append(kw))
+    client.post("/newsletter/subscribe", data={"email": "x@example.com"})
+    assert len(sent) == 1
+    with app_instance.app_context():
         assert NewsletterSubscriber.query.filter_by(email="x@example.com").count() == 1
+
+
+def test_email_failure_keeps_existing_pending_row_unchanged(client, app_instance, monkeypatch):
+    with app_instance.app_context():
+        db.session.add(_subscriber("pend@example.com", False, 1, datetime.utcnow()))
+        db.session.commit()
+        old_token = NewsletterSubscriber.query.one().token
+
+    def broken(**kw):
+        raise requests.HTTPError("503")
+    monkeypatch.setattr("app.newsletter.views.send_email", broken)
+    client.post("/newsletter/subscribe", data={"email": "pend@example.com"})
+
+    with app_instance.app_context():
+        assert NewsletterSubscriber.query.one().token == old_token
 
 
 def test_confirm_link_confirms(client, app_instance):
@@ -220,3 +243,98 @@ def test_send_email_raises_on_brevo_error(app_instance, monkeypatch):
     monkeypatch.setattr(brevo.requests, "post", lambda url, **kw: _FakeResponse(401))
     with pytest.raises(requests.HTTPError):
         brevo.send_email("to@example.com", "Hi", "<p>Hi</p>")
+
+
+# ---- "I'm human" check and honeypot ------------------------------------------
+
+@pytest.fixture
+def turnstile_on(app_instance, monkeypatch):
+    # The app is a module-level singleton, so undo the config after the test.
+    monkeypatch.setitem(app_instance.config, "TURNSTILE_SITE_KEY", "site")
+    monkeypatch.setitem(app_instance.config, "TURNSTILE_SECRET_KEY", "secret")
+
+
+class _FakeVerify:
+    def __init__(self, success, action="newsletter-subscribe", hostname="tactification.com"):
+        self.result = {"success": success, "action": action, "hostname": hostname}
+        self.calls = []
+
+    def __call__(self, url, data, timeout):
+        self.calls.append(data)
+        result = self.result
+
+        class Resp:
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return result
+        return Resp()
+
+
+def test_honeypot_filled_is_silently_dropped(client, app_instance, outbox):
+    client.post("/newsletter/subscribe", data={"email": "bot@example.com", "website": "spam"})
+
+    assert outbox == []
+    assert _flashes(client) == ["Check your inbox to confirm your subscription."]
+    with app_instance.app_context():
+        assert NewsletterSubscriber.query.count() == 0
+
+
+def test_subscribe_without_captcha_token_is_rejected(client, app_instance, outbox, turnstile_on):
+    client.post("/newsletter/subscribe", data={"email": "a@example.com"})
+
+    assert outbox == []
+    assert _flashes(client) == ["Please tick \"I'm human\" before subscribing."]
+    with app_instance.app_context():
+        assert NewsletterSubscriber.query.count() == 0
+
+
+def test_subscribe_with_rejected_captcha_is_rejected(client, app_instance, outbox, turnstile_on, monkeypatch):
+    fake = _FakeVerify(success=False)
+    monkeypatch.setattr("app.newsletter.captcha.requests.post", fake)
+
+    client.post("/newsletter/subscribe", data={"email": "a@example.com", "cf-turnstile-response": "bad"})
+
+    assert fake.calls == [{"secret": "secret", "response": "bad"}]
+    assert outbox == []
+
+
+def test_subscribe_with_valid_captcha_goes_through(client, app_instance, outbox, turnstile_on, monkeypatch):
+    monkeypatch.setattr("app.newsletter.captcha.requests.post", _FakeVerify(success=True))
+
+    client.post("/newsletter/subscribe", data={"email": "a@example.com", "cf-turnstile-response": "ok"})
+
+    assert len(outbox) == 1
+
+
+def test_captcha_widget_hidden_when_not_configured(client):
+    assert b"cf-turnstile" not in client.get("/aboutme").data
+
+
+def test_captcha_widget_rendered_when_configured(client, turnstile_on):
+    page = client.get("/aboutme").data
+    assert b'data-sitekey="site"' in page
+    assert b'data-action="newsletter-subscribe"' in page
+    assert b"challenges.cloudflare.com/turnstile" in page
+
+
+@pytest.mark.parametrize("fake", [
+    _FakeVerify(success=True, action="some-other-form"),
+    _FakeVerify(success=True, hostname="evil.example"),
+])
+def test_captcha_for_wrong_action_or_host_is_rejected(client, outbox, turnstile_on, monkeypatch, fake):
+    monkeypatch.setattr("app.newsletter.captcha.requests.post", fake)
+
+    client.post("/newsletter/subscribe", data={"email": "a@example.com", "cf-turnstile-response": "ok"})
+
+    assert outbox == []
+
+
+def test_oversized_captcha_token_is_rejected_without_calling_cloudflare(client, outbox, turnstile_on, monkeypatch):
+    fake = _FakeVerify(success=True)
+    monkeypatch.setattr("app.newsletter.captcha.requests.post", fake)
+
+    client.post("/newsletter/subscribe", data={"email": "a@example.com", "cf-turnstile-response": "x" * 2049})
+
+    assert fake.calls == [] and outbox == []

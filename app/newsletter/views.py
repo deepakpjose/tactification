@@ -8,6 +8,7 @@ from app.models import NewsletterSubscriber
 from app.brevo import send_email
 from . import newsletter
 from .forms import SubscribeForm
+from .captcha import verify_human
 
 
 @newsletter.route("/subscribe", methods=["POST"])
@@ -15,6 +16,16 @@ def subscribe():
     form = SubscribeForm()
     if not form.validate_on_submit():
         flash("Please enter a valid email address.", "danger")
+        return redirect(request.referrer or url_for("main.index"))
+
+    # Honeypot: a field hidden from people that naive bots fill in. Act as
+    # if it worked so the bot learns nothing.
+    if request.form.get("website"):
+        flash("Check your inbox to confirm your subscription.", "success")
+        return redirect(request.referrer or url_for("main.index"))
+
+    if not verify_human(request.form.get("cf-turnstile-response")):
+        flash("Please tick \"I'm human\" before subscribing.", "danger")
         return redirect(request.referrer or url_for("main.index"))
 
     email = form.email.data.strip().lower()
@@ -38,8 +49,9 @@ def subscribe():
             # Restart the pending window so the purge doesn't delete the row
             # out from under the confirm link we're about to send.
             subscriber.created_at = datetime.utcnow()
-    db.session.commit()
 
+    # Only save once the confirmation email is on its way; if sending fails,
+    # nothing is stored (and an existing row keeps its old token).
     confirm_url = url_for("newsletter.confirm", token=subscriber.token, _external=True)
     try:
         send_email(
@@ -48,9 +60,11 @@ def subscribe():
             html_content=render_template("newsletter/confirm_email.html", confirm_url=confirm_url),
         )
     except Exception:
-        app.logger.exception("Failed to send newsletter confirmation to %s", subscriber.email)
+        db.session.rollback()
+        app.logger.exception("Failed to send newsletter confirmation to %s", email)
         flash("Something went wrong sending the confirmation email. Please try again later.", "danger")
         return redirect(request.referrer or url_for("main.index"))
+    db.session.commit()
 
     flash("Check your inbox to confirm your subscription.", "success")
     return redirect(request.referrer or url_for("main.index"))

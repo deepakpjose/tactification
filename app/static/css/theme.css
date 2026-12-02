@@ -511,6 +511,8 @@ a:hover { color: var(--t-red); }
 .footer-news p { color: var(--t-muted); font-size: 0.92rem; margin-bottom: 0.85rem; }
 .footer-news form { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
 .footer-news input { max-width: 260px; border-radius: 999px; padding-left: 1rem; }
+.footer-news .cf-turnstile { flex-basis: 100%; display: flex; justify-content: center; }
+.footer-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .footer-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem 1.25rem; font-size: 0.9rem; color: var(--t-muted); }
 .footer-links a { color: var(--t-text); text-decoration: none; font-weight: 600; }
 .footer-links a:hover { color: var(--t-red); }

@@ -152,7 +152,18 @@
                     <label class="visually-hidden" for="footer-email">Email address</label>
                     <input type="email" id="footer-email" name="email" class="form-control" placeholder="you@example.com" required>
                     <button type="submit" class="btn btn-tact">Subscribe</button>
+                    {# Honeypot: hidden from people, filled in by naive bots. #}
+                    <div class="footer-hp" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden">
+                        <label for="footer-website">Leave this empty</label>
+                        <input type="text" id="footer-website" name="website" tabindex="-1" autocomplete="off">
+                    </div>
+                    {% if config.TURNSTILE_SITE_KEY and config.TURNSTILE_SECRET_KEY %}
+                    <div class="cf-turnstile" data-sitekey="{{ config.TURNSTILE_SITE_KEY }}" data-action="newsletter-subscribe" data-theme="auto"></div>
+                    {% endif %}
                 </form>
+                {% if config.TURNSTILE_SITE_KEY and config.TURNSTILE_SECRET_KEY %}
+                <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                {% endif %}
             </div>
             <div class="footer-links">
               <span>&copy; 2021–{{ current_year }} Tactification</span>

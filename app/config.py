@@ -27,6 +27,13 @@ class Config:
     BREVO_SENDER_EMAIL = os.environ.get("BREVO_SENDER_EMAIL")
     BREVO_SENDER_NAME = os.environ.get("BREVO_SENDER_NAME", "Tactification")
 
+    # Cloudflare Turnstile ("I'm human" check on the newsletter form).
+    # Leave both unset to turn the check off.
+    TURNSTILE_SITE_KEY = os.environ.get("TURNSTILE_SITE_KEY")
+    TURNSTILE_SECRET_KEY = os.environ.get("TURNSTILE_SECRET_KEY")
+    # Comma-separated hostnames a token must have been solved on.
+    TURNSTILE_HOSTNAMES = os.environ.get("TURNSTILE_HOSTNAMES", "tactification.com,www.tactification.com")
+
     UPLOAD_FOLDER = os.getenv("APP_PATH") + "/docs"
     ALLOWED_EXTENSIONS = {
         "txt",
